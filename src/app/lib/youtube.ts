@@ -9,7 +9,9 @@ interface YouTubeVideoItem {
   id: string;
   snippet?: {
     title?: string;
+    description?: string;
     publishedAt?: string;
+    tags?: string[];
   };
   statistics?: {
     viewCount?: string;
@@ -207,9 +209,11 @@ export async function getVideoStats(
   const out: {
     id: string;
     title: string;
+    description?: string;
     publishedAt: string;
     viewCount: number;
     duration?: string;
+    tags?: string[];
   }[] = [];
 
   console.log("[YT] getVideoStats: start", { count: videoIds.length });
@@ -233,9 +237,11 @@ export async function getVideoStats(
       out.push({
         id: v.id,
         title: (it?.snippet?.title as string) ?? v.title,
+        description: it?.snippet?.description,
         publishedAt: (it?.snippet?.publishedAt as string) ?? v.publishedAt,
         viewCount: Number(it?.statistics?.viewCount ?? 0),
         duration: it?.contentDetails?.duration,
+        tags: it?.snippet?.tags ?? [],
       });
     }
   }

@@ -1,9 +1,11 @@
 export type VideoLite = {
 id: string;
 title: string;
+description?: string; // video description (where real hashtags usually are)
 publishedAt: string; // ISO
 viewCount: number;
 duration?: string; // ISO 8601 duration format (PT1M30S)
+tags?: string[]; // hashtags/tags from video
 };
 
 

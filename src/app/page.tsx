@@ -4,6 +4,7 @@ import Link from "next/link";
 import ChannelHeader from "@/components/channel-header";
 import AnalyticsTab from "@/components/analytics-tab";
 import KeywordInsightsTab from "@/components/keyword-insights-tab";
+import ResearchTab from "@/components/research-tab";
 import TrendingAnalytics from "@/components/trending-analytics-new";
 import AuthButton from "@/components/AuthButton";
 import PricingCard from "@/components/PricingCard";
@@ -23,7 +24,7 @@ export default function HomePage() {
   const [data, setData] = useState<AnalyzeResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showCouponModal, setShowCouponModal] = useState(false);
-  const [activeTab, setActiveTab] = useState<"analytics" | "keywords">(
+  const [activeTab, setActiveTab] = useState<"analytics" | "keywords" | "research">(
     "analytics"
   );
   const [showChannelAnalysis, setShowChannelAnalysis] = useState(false);
@@ -628,6 +629,34 @@ export default function HomePage() {
                             </div>
                           </div>
                         </button>
+                        <button
+                          onClick={() => setActiveTab("research")}
+                          className={`flex-1 sm:flex-none py-3 px-4 sm:px-6 border-2 font-bold text-sm whitespace-nowrap flex flex-col sm:flex-row items-center gap-2 transition-all duration-200 rounded-xl shadow-sm ${
+                            activeTab === "research"
+                              ? "border-emerald-500 bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-md hover:shadow-lg hover:scale-90"
+                              : "border-gray-300 text-gray-600 bg-white hover:border-emerald-400 hover:text-emerald-600 hover:bg-emerald-50/50 hover:shadow-md"
+                          }`}
+                        >
+                          <svg
+                            className="w-6 h-6 flex-shrink-0"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                            />
+                          </svg>
+                          <div className="text-center sm:text-left">
+                            <div className="text-sm font-bold">Research</div>
+                            <div className="text-xs opacity-75 hidden sm:block">
+                              Analisis mendalam & insights
+                            </div>
+                          </div>
+                        </button>
                       </nav>
                     </div>
 
@@ -641,6 +670,9 @@ export default function HomePage() {
                           channelId={data.channel.id}
                           channelTitle={data.channel.title}
                         />
+                      )}
+                      {activeTab === "research" && (
+                        <ResearchTab data={data} />
                       )}
                     </div>
                   </div>

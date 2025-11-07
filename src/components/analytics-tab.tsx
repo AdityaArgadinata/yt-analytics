@@ -4,10 +4,41 @@ import type { AnalyzeResponse } from "@/types";
 import DataTable from "@/components/data-table";
 
 export default function AnalyticsTabs({ data }: { data: AnalyzeResponse }) {
-  const topHash = useMemo(
-    () => data.analytics.topKeywords.map((k) => `#${k.word}`),
-    [data]
-  );
+  // Extract real hashtags (starting with #) from title and description
+  const topHash = useMemo(() => {
+    const hashtagMap = new Map<string, number>();
+    
+    // Helper function to extract hashtags from text
+    const extractHashtags = (text: string): string[] => {
+      // Match hashtags: # followed by letters, numbers, or underscores (no spaces)
+      const hashtagRegex = /#[\w\u0600-\u06FF]+/g;
+      const matches = text.match(hashtagRegex);
+      return matches ? matches.map(tag => tag.toLowerCase()) : [];
+    };
+    
+    // Collect all real hashtags from all videos (title + description)
+    data.videos.forEach((video) => {
+      // Extract from title
+      const titleHashtags = extractHashtags(video.title);
+      titleHashtags.forEach((hashtag) => {
+        hashtagMap.set(hashtag, (hashtagMap.get(hashtag) || 0) + 1);
+      });
+      
+      // Extract from description if available
+      if (video.description) {
+        const descHashtags = extractHashtags(video.description);
+        descHashtags.forEach((hashtag) => {
+          hashtagMap.set(hashtag, (hashtagMap.get(hashtag) || 0) + 1);
+        });
+      }
+    });
+    
+    // Sort by frequency (most used first) and return top hashtags
+    return Array.from(hashtagMap.entries())
+      .sort((a, b) => b[1] - a[1]) // Sort by count descending
+      .slice(0, 20) // Take top 20 hashtags
+      .map(([tag]) => tag); // Already includes #
+  }, [data.videos]);
 
   const totals = useMemo(
     () => ({
@@ -70,19 +101,28 @@ export default function AnalyticsTabs({ data }: { data: AnalyzeResponse }) {
         </div>
       </section>
 
-      {/* Pencarian Hashtag */}
+      {/* Hashtag dari Video */}
       <section className="tab-card p-4">
-        <h2 className="section-title mb-3 font-bold">Pencarian Hashtag</h2>
-        <div className="flex flex-wrap gap-2">
-          {topHash.map((h, i) => (
-            <span
-              key={i}
-              className="rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
-            >
-              {h}
-            </span>
-          ))}
-        </div>
+        <h2 className="section-title mb-3 font-bold">Hashtag dari Video</h2>
+        <p className="text-sm text-gray-600 mb-3">
+          Hashtag yang diekstrak dari title dan description video (tanpa spasi)
+        </p>
+        {topHash.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {topHash.map((h, i) => (
+              <span
+                key={i}
+                className="rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+              >
+                {h}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-gray-500 italic">
+            Tidak ada hashtag yang ditemukan di video-video channel ini.
+          </p>
+        )}
       </section>
     </div>
   );
